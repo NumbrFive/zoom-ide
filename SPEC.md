@@ -16,7 +16,7 @@ Parallel work runs on separate Python worker threads. Python is the only backend
 
 ## One canvas, unlimited altitudes
 
-There is one canvas, with unlimited altitudes. Blocks are highly decoupled and cohesive. They nest as deep as the system needs. The same layout rule holds at every altitude, including the top:
+There is one canvas, with unlimited altitudes. Fully zoomed out, it is the program's top level. Blocks are highly decoupled and cohesive. They nest as deep as the system needs. The same layout rule holds at every altitude, including the top:
 
 - **Series** workflows flow horizontally, left to right, with clean fork and join execution arrows.
 - **Parallel** processes stack vertically, above and below each other.
@@ -25,25 +25,13 @@ Zoomed out, a block shows its title, a shortened human-readable description, and
 
 Zoomed into a composite block, that block's own orchestrating Python sits on the left — the calls it makes — beside the child sub-blocks it calls, on the right. Series children flow left to right. Parallel children stack vertically. The anatomy is fractal: zooming into any child repeats it until a leaf block of pure Python.
 
-**Top level.** Fully zoomed out, the canvas represents `main.py`. In the reference sketch, `Init` runs first and forks into four parallel threads, stacked vertically: `Application Manager`, `Digital Input`, `Analog Input`, and `Database`. `Application Manager` initiates a stop. `Close` runs once all four have exited.
-
-**Inside `Init`.** The left side is the Python that calls the constructors. The right side is those children in series: `DI Ctor`, then `AI Ctor`, then `DB Ctor`. Each of those opens the same way.
-
 ## Execution arrows and channels
 
 Execution arrows and channel lights answer different questions, at every altitude.
 
 **Execution arrows** draw series order and the fork/join lifecycle of parallel work.
 
-**Channel lights** show live communication between loops. A shared channel appears as a color-coded indicator in the top-right corner of each connected block, with a short description and a type tag. Arrows stay an execution diagram; channel state stays on the lights.
-
-| Primitive | Meaning |
-| --- | --- |
-| **FGV** | Functional global variable. A lossy store of the latest value; a newer write replaces the previous one. |
-| **Lossless queue** | A thread-safe FIFO. Every value is kept and delivered in order. |
-| **User event** | A broadcast. One publish reaches the current subscribers. A stop signal is one example. |
-
-Names, colors, and lifetimes are chosen when the canvas and the runtime need them.
+**Channel lights** show live communication between loops. A shared channel appears as a color-coded indicator in the top-right corner of each connected block, with a short description and a type tag. Those channels include FGVs (functional global variables, a latest value), lossless queues, and user events (a broadcast). Arrows stay an execution diagram; channel state stays on the lights.
 
 ## Bidirectional sync and the symbol catalog
 
