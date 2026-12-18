@@ -18,6 +18,9 @@ SURFACE_CANVAS = "#0b0f17"
 SURFACE_CHROME = "#0e131d"
 SURFACE_PANE = "#161e2e"
 SURFACE_PANE_DEEP = "#131a27"
+SURFACE_USER = "#1a2740"
+SURFACE_ASSISTANT = "#101722"
+SURFACE_NOTICE = "#2a2118"
 
 # Text
 TEXT_TITLE = "#eef3f8"
@@ -27,6 +30,8 @@ TEXT_DISABLED = "#5e6a7c"
 
 # Structure
 BORDER = "#2a3548"
+BORDER_USER = "#2e4a73"
+BORDER_NOTICE = "#5c4632"
 HAIRLINE = "#243044"
 BLUE = "#5c9dff"
 BLUE_SELECTION = "#1c3d6e"
@@ -46,11 +51,16 @@ PALETTE = MappingProxyType(
         "surface_chrome": SURFACE_CHROME,
         "surface_pane": SURFACE_PANE,
         "surface_pane_deep": SURFACE_PANE_DEEP,
+        "surface_user": SURFACE_USER,
+        "surface_assistant": SURFACE_ASSISTANT,
+        "surface_notice": SURFACE_NOTICE,
         "text_title": TEXT_TITLE,
         "text_body": TEXT_BODY,
         "text_menu": TEXT_MENU,
         "text_disabled": TEXT_DISABLED,
         "border": BORDER,
+        "border_user": BORDER_USER,
+        "border_notice": BORDER_NOTICE,
         "hairline": HAIRLINE,
         "blue": BLUE,
         "blue_selection": BLUE_SELECTION,
@@ -134,7 +144,7 @@ QSplitter::handle:horizontal {{
 QSplitter::handle:vertical {{
     height: {gutter}px;
 }}
-QFrame[shellPane="placeholder"] {{
+QFrame[shellPane="placeholder"], QFrame[shellPane="card"] {{
     background-color: {colors["surface_pane"]};
     border: 1px solid {colors["border"]};
     border-radius: {radius}px;
@@ -196,6 +206,136 @@ QToolTip {{
     color: {colors["text_menu"]};
     border: 1px solid {colors["border"]};
     padding: 4px 6px;
+}}
+QLineEdit, QPlainTextEdit, QComboBox {{
+    background-color: {colors["surface_chrome"]};
+    color: {colors["text_title"]};
+    border: 1px solid {colors["border"]};
+    border-radius: 8px;
+    padding: 6px 8px;
+    selection-background-color: {colors["blue_selection"]};
+    selection-color: {colors["text_title"]};
+}}
+QPlainTextEdit#aiComposer {{
+    font-size: 13px;
+}}
+QComboBox::drop-down {{
+    border: none;
+    width: 22px;
+}}
+QComboBox QAbstractItemView {{
+    background-color: {colors["surface_pane_deep"]};
+    color: {colors["text_menu"]};
+    border: 1px solid {colors["border"]};
+    selection-background-color: {colors["blue_selection"]};
+    selection-color: {colors["text_title"]};
+    outline: 0;
+}}
+QLabel#aiProviderPill {{
+    color: {colors["blue"]};
+    background-color: {colors["surface_pane_deep"]};
+    border: 1px solid {colors["border"]};
+    border-radius: 9px;
+    padding: 2px 8px;
+    font-size: 11px;
+}}
+QPushButton#aiNewChatButton, QPushButton#aiSettingsButton {{
+    background-color: transparent;
+    color: {colors["text_menu"]};
+    border: 1px solid {colors["border"]};
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 12px;
+}}
+QPushButton#aiNewChatButton:hover, QPushButton#aiSettingsButton:hover {{
+    background-color: {colors["blue_selection"]};
+    border-color: {colors["blue"]};
+    color: {colors["text_title"]};
+}}
+QPushButton#aiSendButton {{
+    background-color: {colors["blue_selection"]};
+    color: {colors["text_title"]};
+    border: 1px solid {colors["blue"]};
+    border-radius: 8px;
+    padding: 6px 14px;
+    min-width: 72px;
+}}
+QPushButton#aiSendButton:hover {{
+    border-color: {colors["text_title"]};
+}}
+QPushButton#aiSendButton:disabled {{
+    color: {colors["text_disabled"]};
+    background-color: {colors["surface_pane_deep"]};
+    border-color: {colors["border"]};
+}}
+QPushButton#aiSendButton[streaming="true"] {{
+    background-color: transparent;
+    color: {colors["orange"]};
+    border: 1px solid {colors["orange"]};
+}}
+QLabel#aiEmptyState {{
+    color: {colors["text_body"]};
+    background: transparent;
+    padding: 22px 16px 8px 16px;
+}}
+QLabel#aiMessageRole {{
+    background: transparent;
+    font-size: 11px;
+}}
+QLabel#aiMessageRole[role="user"] {{
+    color: {colors["blue"]};
+}}
+QLabel#aiMessageRole[role="assistant"] {{
+    color: {colors["text_body"]};
+}}
+QLabel#aiMessageRole[role="error"] {{
+    color: {colors["orange"]};
+}}
+QLabel#aiMessageBody {{
+    color: {colors["text_title"]};
+    background: transparent;
+    font-size: 13px;
+}}
+QFrame#aiMessageUser {{
+    background-color: {colors["surface_user"]};
+    border: 1px solid {colors["border_user"]};
+    border-radius: 8px;
+}}
+QFrame#aiMessageAssistant {{
+    background-color: {colors["surface_assistant"]};
+    border: 1px solid {colors["hairline"]};
+    border-radius: 8px;
+}}
+QFrame#aiMessageError {{
+    background-color: {colors["surface_notice"]};
+    border: 1px solid {colors["border_notice"]};
+    border-radius: 8px;
+}}
+QScrollArea#aiTranscript {{
+    background: transparent;
+    border: none;
+}}
+QWidget#aiTranscriptContent, QWidget#aiComposerBar, QWidget#paneHeaderBlock {{
+    background: transparent;
+}}
+QScrollBar:vertical {{
+    background: transparent;
+    width: 10px;
+    margin: 4px 2px 4px 0;
+}}
+QScrollBar::handle:vertical {{
+    background: {colors["grip"]};
+    border-radius: 4px;
+    min-height: 28px;
+}}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical,
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {{
+    height: 0;
+    width: 0;
+}}
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical,
+QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {{
+    background: transparent;
 }}
 """
 

@@ -1,9 +1,9 @@
-"""Top-level ZoomIDE window and the sketched split-pane workspace."""
+"""Top-level ZoomIDE window and the split-pane workspace."""
 
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QAction, QKeySequence, QShowEvent
+from PySide6.QtGui import QAction, QCloseEvent, QKeySequence, QShowEvent
 from PySide6.QtWidgets import (
     QDialog,
     QMainWindow,
@@ -20,6 +20,7 @@ from zoomide.panes import (
     CANVAS,
     GIT_LOG,
     PROJECT_VIEW,
+    AIChatPane,
     PaneSpec,
     PlaceholderPane,
 )
@@ -44,10 +45,12 @@ class MainWindow(QMainWindow):
     The workspace is three splitters:
 
     * ``outer_splitter`` (horizontal): left column and full-height canvas
-    * ``left_splitter`` (vertical): AI context above the bottom row
+    * ``left_splitter`` (vertical): AI chat above the bottom row
     * ``bottom_splitter`` (horizontal): project view and git log
 
-    ``replace_pane`` swaps the widget in a slot and leaves that nesting in place.
+    The top-left slot is the live AI chat pane. The other three slots are
+    placeholders. ``replace_pane`` swaps the widget in a slot and leaves that
+    nesting in place.
     """
 
     def __init__(self) -> None:
@@ -103,6 +106,12 @@ class MainWindow(QMainWindow):
 
         self.menu_tools = bar.addMenu("&Tools")
         self.menu_tools.setObjectName("menuTools")
+        self.ai_settings_action = QAction("AI Provider &Settings...", self)
+        self.ai_settings_action.setObjectName("actionAIProviderSettings")
+        self.ai_settings_action.setStatusTip("Choose the AI provider, model, and API key")
+        self.ai_settings_action.triggered.connect(self._show_ai_settings)
+        self.menu_tools.addAction(self.ai_settings_action)
+        self.menu_tools.addSeparator()
         self.reset_layout_action = QAction("&Reset Pane Layout", self)
         self.reset_layout_action.setObjectName("actionResetPaneLayout")
         self.reset_layout_action.setStatusTip("Restore the initial pane proportions")
@@ -161,8 +170,11 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.outer_splitter)
         self.setCentralWidget(workspace)
 
-    def _add_pane(self, spec: PaneSpec) -> PlaceholderPane:
-        pane = PlaceholderPane(spec)
+    def _add_pane(self, spec: PaneSpec) -> QWidget:
+        if spec.pane_id == AI_CONTEXT.pane_id:
+            pane: QWidget = AIChatPane()
+        else:
+            pane = PlaceholderPane(spec)
         self.panes[spec.pane_id] = pane
         return pane
 
@@ -194,6 +206,8 @@ class MainWindow(QMainWindow):
         if pane_id not in self.panes:
             raise KeyError(pane_id)
         previous = self.panes[pane_id]
+        if isinstance(previous, AIChatPane) and previous is not widget:
+            previous.shutdown()
         parent = previous.parentWidget()
         if not isinstance(parent, QSplitter):
             raise RuntimeError(f"Pane {pane_id!r} is not inside a splitter.")
@@ -249,11 +263,27 @@ class MainWindow(QMainWindow):
         """Build the About box without entering a modal loop."""
         return AboutDialog(self)
 
+    def _show_ai_settings(self) -> None:
+        pane = self.panes.get(AI_CONTEXT.pane_id)
+        if isinstance(pane, AIChatPane):
+            pane.open_settings()
+            return
+        self.statusBar().showMessage("AI chat pane is not open", 3000)
+
+    def _shutdown_chat(self) -> None:
+        pane = self.panes.get(AI_CONTEXT.pane_id)
+        if isinstance(pane, AIChatPane):
+            pane.shutdown()
+
     def _show_about(self) -> None:
         self.create_about_dialog().exec()
 
     def _show_about_qt(self) -> None:
         QMessageBox.aboutQt(self, "About Qt")
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        self._shutdown_chat()
+        super().closeEvent(event)
 
     def showEvent(self, event: QShowEvent) -> None:
         super().showEvent(event)

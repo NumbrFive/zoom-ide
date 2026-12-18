@@ -1,8 +1,8 @@
-"""Placeholder panes for the initial shell.
+"""Workspace panes.
 
-Each block is a :class:`PlaceholderPane` built from a :class:`PaneSpec`.
-A later phase can drop a real widget into the same splitter slot with
-``MainWindow.replace_pane`` and leave the surrounding splitters in place.
+Project, git, and canvas are still placeholders. The AI chat pane lives in
+:mod:`zoomide.panes.ai_chat` and occupies the top-left slot.
+``MainWindow.replace_pane`` can swap any slot without rebuilding the splitters.
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from zoomide.panes.ai_chat import AIChatPane
 from zoomide.theme import CARD_RADIUS, DOT_RGBA
 
 
@@ -267,3 +268,15 @@ class PlaceholderPane(QFrame):
                 x += spacing
             y += spacing
         painter.end()
+
+
+__all__ = [
+    "AIChatPane",
+    "AI_CONTEXT",
+    "CANVAS",
+    "GIT_LOG",
+    "PANES",
+    "PROJECT_VIEW",
+    "PaneSpec",
+    "PlaceholderPane",
+]

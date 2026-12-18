@@ -22,16 +22,15 @@ if str(ROOT) not in sys.path:
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence
-from PySide6.QtWidgets import QFrame, QLabel, QMenu, QSplitter
+from PySide6.QtWidgets import QFrame, QLabel, QMenu, QPushButton, QSplitter
 
 from zoomide import __version__
 from zoomide.app import create_application, main, run
 from zoomide.branding import load_svg_renderer
 from zoomide.main_window import MainWindow
-from zoomide.panes import PANES, PlaceholderPane
+from zoomide.panes import PANES, AIChatPane, PlaceholderPane
 
 REQUIRED_PHRASES = {
-    "ai_context": ("AI chat", "context", "API key", "Grok"),
     "project_view": ("Project file hierarchy",),
     "git_log": ("Git commit history",),
     "canvas": ("Unlimited-altitude zoomable code canvas",),
@@ -101,8 +100,22 @@ class ShellSmokeTest(unittest.TestCase):
         edit_actions = [action for action in menus["Edit"].actions() if not action.isSeparator()]
         self.assertTrue(all(not action.isEnabled() for action in edit_actions))
 
-        self.assertEqual(action_labels(menus["Tools"]), ["Reset Pane Layout"])
-        self.assertTrue(menus["Tools"].actions()[0].isEnabled())
+        self.assertEqual(
+            action_labels(menus["Tools"]),
+            ["AI Provider Settings...", "Reset Pane Layout"],
+        )
+        settings_action = next(
+            action
+            for action in menus["Tools"].actions()
+            if action.objectName() == "actionAIProviderSettings"
+        )
+        reset_action = next(
+            action
+            for action in menus["Tools"].actions()
+            if action.objectName() == "actionResetPaneLayout"
+        )
+        self.assertTrue(settings_action.isEnabled())
+        self.assertTrue(reset_action.isEnabled())
 
         self.assertEqual(action_labels(menus["Help"]), ["About ZoomIDE", "About Qt"])
         self.assertTrue(all(action.isEnabled() for action in menus["Help"].actions()))
@@ -120,7 +133,12 @@ class ShellSmokeTest(unittest.TestCase):
         self.window.outer_splitter.setSizes([220, 900])
         self.app.processEvents()
         self.assertLess(self.window.outer_splitter.sizes()[0], 350)
-        menu_map(self.window)["Tools"].actions()[0].trigger()
+        reset_action = next(
+            action
+            for action in menu_map(self.window)["Tools"].actions()
+            if action.objectName() == "actionResetPaneLayout"
+        )
+        reset_action.trigger()
         self.app.processEvents()
         self.assertEqual(self.window.statusBar().currentMessage(), "Pane layout restored")
         sizes = self.window.outer_splitter.sizes()
@@ -161,8 +179,31 @@ class ShellSmokeTest(unittest.TestCase):
 
     def test_placeholder_panes_show_their_descriptions(self) -> None:
         self.assertEqual(list(PANES), ["ai_context", "project_view", "git_log", "canvas"])
-        self.assertEqual(len(self.window.findChildren(PlaceholderPane)), 4)
+        self.assertEqual(len(self.window.findChildren(PlaceholderPane)), 3)
+        ai = self.window.panes["ai_context"]
+        self.assertIsInstance(ai, AIChatPane)
+        self.assertEqual(ai.objectName(), "pane_ai_context")
+        self.assertEqual(ai.accessibleName(), PANES["ai_context"].title)
+        self.assertTrue(ai.isVisible())
+        self.assertGreater(ai.width(), 80)
+        self.assertGreater(ai.height(), 80)
+        header = ai.findChild(QLabel, "paneHeader")
+        self.assertIsNotNone(header)
+        assert header is not None
+        self.assertEqual(header.text(), "AI Context / Chat")
+        self.assertIsNotNone(ai.findChild(QFrame, "paneAccent"))
+        self.assertIsNotNone(ai.findChild(QLabel, "aiProviderPill"))
+        self.assertIsNotNone(ai.findChild(QPushButton, "aiNewChatButton"))
+        self.assertIsNotNone(ai.findChild(QPushButton, "aiSettingsButton"))
+        self.assertIsNotNone(ai.findChild(QPushButton, "aiSendButton"))
+        empty = ai.findChild(QLabel, "aiEmptyState")
+        self.assertIsNotNone(empty)
+        assert empty is not None
+        self.assertTrue(empty.isVisible())
+        self.assertTrue(empty.text().strip())
         for pane_id, spec in PANES.items():
+            if pane_id == "ai_context":
+                continue
             pane = self.window.panes[pane_id]
             self.assertIsInstance(pane, PlaceholderPane)
             self.assertEqual(pane.objectName(), f"pane_{pane_id}")

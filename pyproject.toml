@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "zoomide"
 version = "0.1.0"
-description = "Zoomable, AI-first desktop IDE. This release is the PySide6 window shell."
+description = "Zoomable, AI-first desktop IDE. This release is the PySide6 window shell and AI chat pane."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "GPL-3.0-only"
