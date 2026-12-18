@@ -8,7 +8,7 @@ from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication
 
 from zoomide.main_window import MainWindow
-from zoomide.theme import apply_theme
+from zoomide.theme import FONT_FAMILIES, apply_theme
 
 
 def create_application(argv: list[str] | None = None) -> QApplication:
@@ -25,7 +25,7 @@ def create_application(argv: list[str] | None = None) -> QApplication:
         app.setApplicationDisplayName("ZoomIDE")
         app.setOrganizationName("Number Five")
         font = QFont()
-        font.setFamilies(["DejaVu Sans", "Liberation Sans", "Nimbus Sans", "Sans Serif"])
+        font.setFamilies(list(FONT_FAMILIES))
         font.setPointSize(11)
         app.setFont(font)
     apply_theme(app)

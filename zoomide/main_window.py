@@ -21,11 +21,12 @@ from zoomide.panes import (
     PaneSpec,
     PlaceholderPane,
 )
-from zoomide.theme import SHELL_STYLESHEET
+from zoomide.splitters import GripSplitter
+from zoomide.theme import GUTTER, SHELL_STYLESHEET
 
 DEFAULT_WINDOW_SIZE = (1280, 800)
 MINIMUM_WINDOW_SIZE = (960, 640)
-HANDLE_WIDTH = 8
+HANDLE_WIDTH = GUTTER
 
 # Left column / canvas, then the left column's top / bottom, then project / git.
 OUTER_RATIO = (44, 56)
@@ -131,25 +132,28 @@ class MainWindow(QMainWindow):
             Qt.Orientation.Horizontal,
             [project, git_log],
             BOTTOM_RATIO,
+            accent="blue",
         )
         self.left_splitter = self._make_splitter(
             "splitterLeft",
             Qt.Orientation.Vertical,
             [ai, self.bottom_splitter],
             LEFT_RATIO,
+            accent="blue",
         )
         self.outer_splitter = self._make_splitter(
             "splitterOuter",
             Qt.Orientation.Horizontal,
             [self.left_splitter, canvas],
             OUTER_RATIO,
+            accent="orange",
         )
 
         workspace = QWidget(self)
         workspace.setObjectName("workspace")
         workspace.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         layout = QVBoxLayout(workspace)
-        layout.setContentsMargins(8, 8, 8, 8)
+        layout.setContentsMargins(16, 14, 16, 14)
         layout.setSpacing(0)
         layout.addWidget(self.outer_splitter)
         self.setCentralWidget(workspace)
@@ -165,8 +169,10 @@ class MainWindow(QMainWindow):
         orientation: Qt.Orientation,
         widgets: list[QWidget],
         ratio: tuple[int, ...],
-    ) -> QSplitter:
-        splitter = QSplitter(orientation)
+        *,
+        accent: str,
+    ) -> GripSplitter:
+        splitter = GripSplitter(orientation, accent=accent)
         splitter.setObjectName(name)
         splitter.setChildrenCollapsible(False)
         splitter.setHandleWidth(HANDLE_WIDTH)

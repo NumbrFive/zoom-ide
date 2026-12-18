@@ -22,7 +22,7 @@ if str(ROOT) not in sys.path:
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence
-from PySide6.QtWidgets import QLabel, QMenu, QSplitter
+from PySide6.QtWidgets import QFrame, QLabel, QMenu, QSplitter
 
 from zoomide import __version__
 from zoomide.app import create_application, main, run
@@ -151,6 +151,7 @@ class ShellSmokeTest(unittest.TestCase):
         for splitter in (outer, left, bottom):
             self.assertFalse(splitter.childrenCollapsible())
             self.assertGreaterEqual(splitter.handleWidth(), 6)
+            self.assertLessEqual(splitter.handleWidth(), 18)
             handle = splitter.handle(1)
             self.assertIsNotNone(handle)
             self.assertTrue(handle.isEnabled())
@@ -178,6 +179,10 @@ class ShellSmokeTest(unittest.TestCase):
             self.assertTrue(header.isVisible())
             self.assertTrue(body.isVisible())
             self.assertTrue(body.wordWrap())
+            self.assertEqual(pane.accent, "orange" if pane_id == "canvas" else "blue")
+            self.assertEqual(pane.shows_dot_grid, pane_id == "canvas")
+            self.assertIsNotNone(pane.findChild(QFrame, "paneAccent"))
+            self.assertIsNotNone(pane.findChild(QFrame, "paneHairline"))
             folded = pane.description.casefold()
             for phrase in REQUIRED_PHRASES[pane_id]:
                 self.assertIn(phrase.casefold(), folded, msg=pane_id)
