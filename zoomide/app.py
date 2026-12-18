@@ -7,6 +7,7 @@ import sys
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication
 
+from zoomide.branding import app_icon
 from zoomide.main_window import MainWindow
 from zoomide.theme import FONT_FAMILIES, apply_theme
 
@@ -29,6 +30,7 @@ def create_application(argv: list[str] | None = None) -> QApplication:
         font.setPointSize(11)
         app.setFont(font)
     apply_theme(app)
+    app.setWindowIcon(app_icon())
     return app
 
 

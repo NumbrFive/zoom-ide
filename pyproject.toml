@@ -35,3 +35,6 @@ zoomide = "zoomide.app:run"
 
 [tool.setuptools.packages.find]
 include = ["zoomide*"]
+
+[tool.setuptools.package-data]
+zoomide = ["assets/*.svg"]

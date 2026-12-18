@@ -26,6 +26,7 @@ from PySide6.QtWidgets import QFrame, QLabel, QMenu, QSplitter
 
 from zoomide import __version__
 from zoomide.app import create_application, main, run
+from zoomide.branding import load_svg_renderer
 from zoomide.main_window import MainWindow
 from zoomide.panes import PANES, PlaceholderPane
 
@@ -75,6 +76,8 @@ class ShellSmokeTest(unittest.TestCase):
         self.assertEqual(self.app.platformName(), "offscreen")
         self.assertEqual(self.window.windowTitle(), "ZoomIDE")
         self.assertEqual(self.window.objectName(), "zoomideMainWindow")
+        self.assertFalse(self.window.windowIcon().isNull())
+        self.assertFalse(self.app.windowIcon().isNull())
         self.assertTrue(self.window.isVisible())
         self.assertTrue(self.window.menuBar().isVisible())
 
@@ -241,13 +244,44 @@ class ShellSmokeTest(unittest.TestCase):
             self.assertIs(self.window.panes["git_log"], previous)
             self.assertEqual(self.window.bottom_splitter.indexOf(previous), 1)
 
+    def test_svg_assets_and_about_dialog(self) -> None:
+        for name in ("icon.svg", "logo.svg"):
+            renderer = load_svg_renderer(name)
+            self.assertTrue(renderer.isValid(), msg=name)
+            self.assertGreater(renderer.viewBoxF().width(), 0, msg=name)
+            self.assertGreater(renderer.viewBoxF().height(), 0, msg=name)
+
+        dialog = self.window.create_about_dialog()
+        self.assertEqual(dialog.windowTitle(), "About ZoomIDE")
+        logo = dialog.findChild(QLabel, "aboutLogo")
+        name = dialog.findChild(QLabel, "aboutName")
+        version = dialog.findChild(QLabel, "aboutVersion")
+        description = dialog.findChild(QLabel, "aboutDescription")
+        self.assertIsNotNone(logo)
+        self.assertIsNotNone(name)
+        self.assertIsNotNone(version)
+        self.assertIsNotNone(description)
+        assert logo is not None and name is not None
+        assert version is not None and description is not None
+        pixmap = logo.pixmap()
+        self.assertIsNotNone(pixmap)
+        assert pixmap is not None
+        self.assertFalse(pixmap.isNull())
+        self.assertGreater(pixmap.width(), 200)
+        self.assertEqual(name.text(), "ZoomIDE")
+        self.assertIn(__version__, version.text())
+        self.assertIn("zoomable", description.text().casefold())
+        dialog.close()
+
     def test_package_metadata_and_module_entry(self) -> None:
         with (ROOT / "pyproject.toml").open("rb") as handle:
-            project = tomllib.load(handle)["project"]
+            packaged = tomllib.load(handle)
+        project = packaged["project"]
         self.assertEqual(project["version"], __version__)
         self.assertEqual(project["requires-python"], ">=3.11")
         self.assertTrue(any(dep.startswith("PySide6") for dep in project["dependencies"]))
         self.assertEqual(project["scripts"]["zoomide"], "zoomide.app:run")
+        self.assertIn("assets/*.svg", packaged["tool"]["setuptools"]["package-data"]["zoomide"])
         self.assertEqual(run.__module__, "zoomide.app")
         self.assertEqual(main.__module__, "zoomide.app")
         self.assertTrue(callable(main))

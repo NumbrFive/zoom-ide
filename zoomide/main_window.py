@@ -5,6 +5,7 @@ from __future__ import annotations
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QAction, QKeySequence, QShowEvent
 from PySide6.QtWidgets import (
+    QDialog,
     QMainWindow,
     QMessageBox,
     QSplitter,
@@ -12,7 +13,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from zoomide import __version__
+from zoomide.about import AboutDialog
+from zoomide.branding import app_icon
 from zoomide.panes import (
     AI_CONTEXT,
     CANVAS,
@@ -53,6 +55,7 @@ class MainWindow(QMainWindow):
         self.setObjectName("zoomideMainWindow")
         self.setWindowTitle("ZoomIDE")
         self.setAccessibleName("ZoomIDE")
+        self.setWindowIcon(app_icon())
         self.setStyleSheet(SHELL_STYLESHEET)
         self.resize(*DEFAULT_WINDOW_SIZE)
         self.setMinimumSize(*MINIMUM_WINDOW_SIZE)
@@ -242,18 +245,12 @@ class MainWindow(QMainWindow):
         sizes[-1] = max(1, total - sum(sizes[:-1]))
         splitter.setSizes(sizes)
 
+    def create_about_dialog(self) -> QDialog:
+        """Build the About box without entering a modal loop."""
+        return AboutDialog(self)
+
     def _show_about(self) -> None:
-        QMessageBox.about(
-            self,
-            "About ZoomIDE",
-            (
-                "<p><b>ZoomIDE</b></p>"
-                "<p>A zoomable, AI-first IDE.</p>"
-                "<p>This window is the shell: AI context, the project file "
-                "hierarchy, git commit history, and an unlimited-altitude canvas.</p>"
-                f"<p>Version {__version__}</p>"
-            ),
-        )
+        self.create_about_dialog().exec()
 
     def _show_about_qt(self) -> None:
         QMessageBox.aboutQt(self, "About Qt")
