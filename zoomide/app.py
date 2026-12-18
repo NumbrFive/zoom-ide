@@ -8,6 +8,7 @@ from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QApplication
 
 from zoomide.main_window import MainWindow
+from zoomide.theme import apply_theme
 
 
 def create_application(argv: list[str] | None = None) -> QApplication:
@@ -17,16 +18,17 @@ def create_application(argv: list[str] | None = None) -> QApplication:
         qt_argv = ["zoomide"]
     existing = QApplication.instance()
     if isinstance(existing, QApplication):
-        return existing
-    app = QApplication(qt_argv)
-    app.setStyle("Fusion")
-    app.setApplicationName("zoomide")
-    app.setApplicationDisplayName("ZoomIDE")
-    app.setOrganizationName("Number Five")
-    font = QFont()
-    font.setFamilies(["DejaVu Sans", "Liberation Sans", "Nimbus Sans", "Sans Serif"])
-    font.setPointSize(11)
-    app.setFont(font)
+        app = existing
+    else:
+        app = QApplication(qt_argv)
+        app.setApplicationName("zoomide")
+        app.setApplicationDisplayName("ZoomIDE")
+        app.setOrganizationName("Number Five")
+        font = QFont()
+        font.setFamilies(["DejaVu Sans", "Liberation Sans", "Nimbus Sans", "Sans Serif"])
+        font.setPointSize(11)
+        app.setFont(font)
+    apply_theme(app)
     return app
 
 

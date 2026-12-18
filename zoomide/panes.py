@@ -160,6 +160,7 @@ class PlaceholderPane(QFrame):
 
         body_host = QWidget(self)
         body_host.setObjectName("paneBodyHost")
+        body_host.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         outer = QVBoxLayout(body_host)
         if spec.centered:
             outer.setContentsMargins(20, 16, 20, 20)
