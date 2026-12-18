@@ -2,7 +2,7 @@
 
 ## Vision
 
-[ZoomIDE](https://zoomide.com) is an open-source ([MIT](LICENSE)), zoomable, AI-first IDE. It bridges visual, dataflow-style architecture and modern AI-assisted coding.
+[ZoomIDE](https://zoomide.com) is an open-source, zoomable, AI-first IDE licensed under [GPL-3.0](LICENSE) (GNU General Public License v3.0). It bridges visual, dataflow-style architecture and modern AI-assisted coding.
 
 A user brings an API key for the provider they choose: Grok/xAI, OpenAI, Anthropic, a local or compatible endpoint, or another. Grok is a co-designer and founding collaborator of ZoomIDE, and one of the providers a user may select.
 
